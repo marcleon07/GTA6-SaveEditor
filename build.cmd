@@ -1,8 +1,10 @@
 @echo off
-rem Builds GTA6SaveEditor.exe (targets .NET Framework 4.x, which ships with Windows 10/11).
+rem Builds GTA6SaveEditor.exe for Windows into dist\ (one self-contained file). Needs the .NET 10 SDK.
+rem For Linux and macOS builds use build.sh (it also runs in WSL or Git Bash).
 setlocal
-set CSC=%ProgramFiles%\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\Roslyn\csc.exe
-if not exist "%CSC%" set CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe
-"%CSC%" /nologo /target:winexe /optimize+ /langversion:7.3 /out:"%~dp0GTA6SaveEditor.exe" ^
-  /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Numerics.dll ^
-  "%~dp0src\Core.cs" "%~dp0src\MainForm.cs" "%~dp0src\FolderPicker.cs" "%~dp0src\Inventory.cs" "%~dp0src\Guns.cs"
+set DOTNET_CLI_TELEMETRY_OPTOUT=1
+set DOTNET_NOLOGO=1
+dotnet publish "%~dp0GTA6SaveEditor.csproj" -c Release -r win-x64 --self-contained -o "%~dp0dist\win-x64" -v q ^
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none
+if errorlevel 1 exit /b 1
+echo Built %~dp0dist\win-x64\GTA6SaveEditor.exe

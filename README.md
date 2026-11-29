@@ -2,13 +2,13 @@
 
 # GTA6 SaveEditor
 
-**A Windows save editor for Grand Theft Auto VI (PS5) story saves.**
+**A save editor for Grand Theft Auto VI (PS5) story saves, for Windows, Linux and macOS.**
 
 Open a whole save folder at once, edit money, ammo, guns and character stats from one page, or change any value in the full save tree.
 
-![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6)
-![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.x-512BD4)
-![Language](https://img.shields.io/badge/C%23-WinForms-239120)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-0078D6)
+![.NET](https://img.shields.io/badge/.NET-10-512BD4)
+![UI](https://img.shields.io/badge/UI-Avalonia-8B44AC)
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue)
 
 </div>
@@ -39,6 +39,7 @@ Open a whole save folder at once, edit money, ammo, guns and character stats fro
 | 💵 **Money** | BuckMe checking, Family Savings and each character's cash, with the game's own copies kept in step |
 | 🔫 **Ammo and guns** | Rounds per type and character; add guns Lucia or Jason are missing *(experimental)* |
 | 🧠 **Characters** | Relationship, criminal profile, skills and special meter *(experimental)* |
+| 🏆 **Trophy counters** | Stunts, challenges, vaults and collectibles, with a one-click "one short of each target" *(experimental)* |
 | 🕒 **World** | In-game clock, player position, heading and health |
 | 🌳 **Full tree** | Edit any value in any block, including bitsets |
 | 📊 **Stats** | About 23,800 decoded stat entries per story save, filterable by name, id or character |
@@ -47,21 +48,28 @@ Open a whole save folder at once, edit money, ammo, guns and character stats fro
 
 ## Getting started
 
-**Requirements:** Windows 10 or 11 (.NET Framework 4.x is built in), and a save that has already been **decrypted**
-on the PS5 with your save tool.
+**Requirements:** a save that has already been **decrypted** on the PS5 with your save tool. The downloads are
+self-contained: nothing else needs to be installed.
 
-1. Download [`GTA6SaveEditor.exe`](GTA6SaveEditor.exe) (or clone the repository and [build it](#build-from-source)).
-2. **Back up** your save folder.
-3. Open the folder: **File › Open folder** (Ctrl+Shift+O), drop it on the window, or drag it onto the exe.
-   **File › Open file** adds a single file.
-4. Pick a story save (`SARC0000`, `SARC0001` or `memory.dat`) under **Files** and use the **Quick edit** tab, or
+| System | Download from [Releases](https://github.com/marcleon07/GTA6-SaveEditor/releases/latest) | Start it |
+|---|---|---|
+| Windows 10 / 11 (x64) | `GTA6SaveEditor-…-win-x64.zip` | Unzip and run `GTA6SaveEditor.exe` |
+| Linux (x64 or arm64) | `GTA6SaveEditor-…-linux-x64.zip` / `-linux-arm64.zip` | Unzip and run `./GTA6SaveEditor` (X11 or XWayland) |
+| macOS 12+ (Apple Silicon) | `GTA6SaveEditor-…-osx-arm64.zip` | Unzip and open `GTA6 SaveEditor.app` |
+| macOS 12+ (Intel) | `GTA6SaveEditor-…-osx-x64.zip` | Same as above |
+
+> [!NOTE]
+> The apps aren't signed by a publisher. Windows SmartScreen may ask before the first start (**More info › Run
+> anyway**). On macOS, right-click the app and choose **Open** the first time, or run
+> `xattr -dr com.apple.quarantine "GTA6 SaveEditor.app"`.
+
+1. **Back up** your save folder.
+2. Open the folder: **File › Open folder** (Ctrl+Shift+O, ⌘⇧O on a Mac), drop it on the window, or pass it on the
+   command line. **File › Open file** adds a single file.
+3. Pick a story save (`SARC0000`, `SARC0001` or `memory.dat`) under **Files** and use the **Quick edit** tab, or
    browse the blocks and edit values in the tree (select a value, type below the tree, press Enter).
-5. Save with **File › Save this file** (Ctrl+S) or **Save all edited files** (Ctrl+Shift+S).
-6. Put the files back on the PS5 with the same tool you used to decrypt them.
-
-```text
-git clone https://github.com/marcleon07/GTA6-SaveEditor.git
-```
+4. Save with **File › Save this file** (Ctrl+S / ⌘S) or **Save all edited files** (Ctrl+Shift+S / ⌘⇧S).
+5. Put the files back on the PS5 with the same tool you used to decrypt them.
 
 ## Supported files
 
@@ -134,6 +142,30 @@ but amounts above a full load are untested.
 </details>
 
 <details open>
+<summary><b>🏆 Trophy counters</b> <i>(experimental)</i></summary>
+
+A save can't unlock a trophy by itself: the game awards trophies while you play, and nothing in the save marks one as
+earned. What a save edit can do is bring a counter close to its target, so the last one you do in the game finishes it.
+
+| Counter | Game total |
+|---|---|
+| Stunt jumps, base jumps, knife flights, under-the-bridge flights | 130, 25, 40, 202 |
+| All stunts (follows the four types when you change them) | 397 |
+| Challenges | 80 |
+| Vaults robbed | 8 |
+| Collectible cards, complete card sets | 480, 18 |
+| Collectibles, discoverables found | not known |
+
+- **One short of each target** fills every counter with a known total with its target minus one (a counter that's
+  already there is kept). Press **Apply counters** to write them, then do the last one in the game.
+- Save Garage tested on a PS5 that the game keeps edited counters and counts on from them. Whether it also awards a
+  trophy for a counter that is already at its target when the save loads isn't known.
+- The 100% checklist keeps its own list of which stunts are done, so stunt counters don't change it.
+- Trophy-hunting sites such as PSNProfiles may flag trophies earned with an edited save.
+
+</details>
+
+<details open>
 <summary><b>🕒 Clock and player</b></summary>
 
 The in-game clock (hour, minute, second, day, month, year) and the active player's position, heading and health.
@@ -162,17 +194,42 @@ unsaved edits asks whether to save them.
 
 ## Build from source
 
-Run `build.cmd`. It uses the Visual Studio 2022 C# compiler if it's installed, and otherwise the one that ships with
-Windows. No NuGet packages or SDK are needed.
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The UI uses
+[Avalonia](https://avaloniaui.net/), which `dotnet` downloads from NuGet on the first build.
+
+```text
+git clone https://github.com/marcleon07/GTA6-SaveEditor.git
+cd GTA6-SaveEditor
+dotnet run                 # build and start it
+./build.sh                 # release zips for every platform in dist/ (Linux, macOS, WSL or Git Bash)
+./build.sh osx-arm64       # just one: win-x64, linux-x64, linux-arm64, osx-x64 or osx-arm64
+build.cmd                  # Windows only: dist\win-x64\GTA6SaveEditor.exe
+```
+
+Any platform can build for every other one. Each release is a single self-contained file (about 45 MB); macOS gets
+an `.app` bundle with an ad-hoc signature.
+
+> [!TIP]
+> On a Windows 10 install that is missing updates, the .NET 9+ compiler can stop with *"Your Windows doesn't fully
+> support CET"*. Install the Windows updates, or build in WSL with `./build.sh win-x64`. The editor itself opts out
+> of CET (`<CETCompat>false</CETCompat>`), so it runs on those systems.
 
 ```text
 src/
-├── Core.cs          JSAV / ASAV reading and writing, the raw-preserving JSON model, stat tables
-├── Inventory.cs     inventories, money and ammo
-├── Guns.cs          gun copying
-├── MainForm.cs      the window and every tab
-└── FolderPicker.cs  the Explorer-style folder picker
+├── Core.cs                  JSAV / ASAV reading and writing, the raw-preserving JSON model, stat tables
+├── Inventory.cs             inventories, money and ammo
+├── Guns.cs                  gun copying
+└── App/
+    ├── Program.cs           start-up and theme
+    ├── MainWindow.cs        window, files, blocks, the value tree and editor, open and save
+    ├── MainWindow.Tabs.cs   Search, Compare, Names, Info and Stats
+    ├── MainWindow.Quick.cs  Quick edit
+    └── Ui.cs                dialogs and small helpers
+packaging/Info.plist         macOS app bundle description
 ```
+
+Names you add in the **Names** tab are kept in `names.txt` in your settings folder (`%APPDATA%\GTA6SaveEditor` on
+Windows, `~/.config/GTA6SaveEditor` on Linux and macOS).
 
 ## Technical notes
 
@@ -204,6 +261,11 @@ Cracked name pool entries include `cash`, `wallet`, `pocket`, `atm`, `card`, `bu
 `kills`, `deaths` and `headshots`. The qualifier `0x5b5eeffe` always equals the other two qualifiers added together
 (shown as `both?`). The category index is the stat's id (262 checking, 274 cash plus checking, 275 savings, 265 cash)
 and the qualifier index is the character: 1 Lucia, 2 Jason, 0 both.
+
+The trophy counters are game-wide rows (qualifier `0x5b5eeffe`): `stuntscompleted` with the names `stuntjumps`,
+`basejumps`, `knifeflights`, `underthebridge` and `totalstunts` (id 195), `challengescompleted` (159), `robbedvaults`
+(115), `numcollected` with `collectiblecards`, `allsets` and `collectibles` (198), and `discoverablesfound` (348).
+Names and game totals as published by Save Garage.
 
 The money stats (`*.pocket.*`, `*.buckme.*`) go both up and down between saves, so they are current balances, not
 running totals. They are only copies: the amounts the game uses are inventory items.
@@ -280,7 +342,7 @@ Not added (yet): the compendium / 100% checklist and the large name tables.
 ## Credits
 
 - **[Save Garage](https://github.com/NotHGM/save-garage)** by NotHGM and **[gta6-save-editor](https://github.com/CoreyLyu76/gta6-save-editor)**
-  by CoreyLyu76, for the research behind the money, ammo, gun, character and skill layouts.
+  by CoreyLyu76, for the research behind the money, ammo, gun, character, skill and trophy counter layouts.
 - **GarlicSaves**, for the skill and special meter names and for decrypting PS5 saves.
 - **[Twiggy4K](https://github.com/Twiggy4K/gta-vi-save-tools)**, for format research.
 
