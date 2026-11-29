@@ -6,6 +6,7 @@
 
 Open a whole save folder at once, edit money, ammo, guns and character stats from one page, or change any value in the full save tree.
 
+[![Build](https://github.com/marcleon07/GTA6-SaveEditor/actions/workflows/build.yml/badge.svg)](https://github.com/marcleon07/GTA6-SaveEditor/actions/workflows/build.yml)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-0078D6)
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4)
 ![UI](https://img.shields.io/badge/UI-Avalonia-8B44AC)
@@ -208,6 +209,16 @@ build.cmd                  # Windows only: dist\win-x64\GTA6SaveEditor.exe
 
 Any platform can build for every other one. Each release is a single self-contained file (about 45 MB); macOS gets
 an `.app` bundle with an ad-hoc signature.
+
+**GitHub Actions** ([`.github/workflows/build.yml`](.github/workflows/build.yml)) builds all five packages on every
+push and pull request, then starts the Windows, Linux and Apple Silicon builds on real runners to check they open.
+Each run's zips are under **Actions › the run › Artifacts** (versioned `2.0.0-ci.<run>`). To publish a release, push
+a version tag; the workflow builds it, attaches the zips and a `SHA256SUMS.txt`, and creates the GitHub release:
+
+```text
+git tag v2.0.0
+git push origin v2.0.0
+```
 
 > [!TIP]
 > On a Windows 10 install that is missing updates, the .NET 9+ compiler can stop with *"Your Windows doesn't fully
